@@ -1,0 +1,13 @@
+{
+  "name": "ITSM Flight Deck",
+  "projectId": "x_snc_itsm_flightd",
+  "basename": "itsm-flight-deck",
+  "landing": "/home",
+  "srcDir": "src/lux",
+  "development": {
+    "token": ""
+  },
+  "build": {
+    "exclude": ["**/*.test.js", "**/test/**"]
+  }
+}

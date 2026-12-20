@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ITSM Flight Deck: catch-up prompts</title>
+<link rel="icon" href="data:," />
+<style>
+:root{--bg:#edecea;--nav:#efeeeb;--active:#e3e2de;--ink:#16191c;--ink2:#55595c;--ink3:#767a7e;--line:#d9d8d3;--card:#ffffff;--dark:#0b1417;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"ServiceNow Sans",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;}
+.lab-top{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--bg);z-index:5;}
+.lab-brand{font-size:15px;font-weight:600;}
+.lab-menu{display:none;border:0;background:transparent;font-size:22px;cursor:pointer;}
+.lab-side{position:fixed;top:56px;left:0;bottom:0;width:300px;background:var(--nav);padding:12px 8px 32px;overflow-y:auto;}
+.lab-item{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:40px;padding:8px 10px;margin-bottom:8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;font-weight:400;text-align:left;text-decoration:none;cursor:pointer;}
+.lab-item:hover{background:#e8e7e3;}
+.lab-item.active{background:var(--active);color:var(--ink);font-weight:400;}
+.lab-item .ico{display:inline-flex;width:20px;height:20px;flex:none;color:var(--ink);margin-top:1px;}
+.lab-item .nav-svg{display:block;}
+.lab-item .lbl{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;}
+.lab-item .chev{color:var(--ink3);transition:transform .15s;margin-top:1px;}
+.lab-item .chev.open{transform:rotate(90deg);}
+.lab-subs{padding:2px 0 6px 42px;}
+.lab-sub{display:block;padding:5px 10px;border-radius:6px;color:var(--ink2);font-size:13px;text-decoration:none;}
+.lab-sub:hover{background:#e8e7e3;}
+.lab-sub.active{color:var(--ink);font-weight:600;background:var(--active);}
+main{margin-left:300px;padding:96px 40px;}
+.lab-wrap{max-width:830px;margin:0 auto;}
+.lab-pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;margin-bottom:12px;}
+.lab-title{font-size:40px;line-height:1.15;margin:0 0 8px;letter-spacing:-.5px;}
+.lab-sub-title{color:var(--ink2);font-size:18px;margin:0 0 28px;}
+.lab-body h2{font-size:28px;line-height:1.25;margin:56px 0 12px;letter-spacing:-.3px;scroll-margin-top:72px;}
+.lab-body h3{font-size:20px;margin:36px 0 8px;scroll-margin-top:72px;}
+.lab-body a{color:#0b5cad;}
+.lab-body code{background:#e3e2de;border-radius:4px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;}
+.lab-body pre{background:var(--dark);color:#e8eef0;border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.5;}
+.lab-body pre code{background:transparent;padding:0;color:inherit;font-size:13.5px;}
+.lab-body .tablewrap{overflow-x:auto;margin:16px 0;}
+.lab-body table{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden;font-size:14.5px;}
+.lab-body th,.lab-body td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+.lab-body th{background:#e3e2de;font-weight:600;}
+.lab-body ul,.lab-body ol{padding-left:24px;}
+.lab-body li{margin:4px 0;}
+.lab-foot{margin-top:64px;color:var(--ink3);font-size:13px;}
+@media (max-width:900px){
+.lab-side{transform:translateX(-100%);transition:transform .2s;z-index:10;}
+.navopen .lab-side{transform:none;}
+main{margin-left:0;padding:84px 16px 64px;}
+.lab-menu{display:block;}
+.lab-title{font-size:30px;}
+}
+.lab-banner{display:block;position:relative;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#ededea;margin-bottom:24px;overflow:hidden;}
+.lab-banner svg.bnr{display:block;width:100%;height:100%;}
+.bnr-grid{opacity:.9;}
+.bnr-grid line{stroke:var(--line);stroke-width:1;}
+.bnr-axis{stroke:var(--line);stroke-width:1.5;}
+.bnr-div{stroke:var(--line);stroke-width:1;}
+.bnr-tile{fill:var(--card);stroke:var(--line);stroke-width:1;}
+.bnr-num{fill:var(--ink);opacity:.8;}
+.bnr-lbl{fill:var(--ink3);opacity:.55;}
+.bnr-stub{fill:var(--ink3);opacity:.5;}
+.bnr-sheen{opacity:0;}
+.bnr-sweep{opacity:0;}
+.bnr-track{fill:none;stroke:var(--line);stroke-width:9;}
+.bnr-ring{fill:none;stroke:var(--ink2);stroke-width:9;stroke-linecap:round;stroke-dasharray:213.6;stroke-dashoffset:var(--bnr-end,0);}
+.bnr-g1{--bnr-end:81;stroke:var(--ink);}
+.bnr-g2{--bnr-end:118;stroke:var(--ink2);}
+.bnr-g3{--bnr-end:154;stroke:var(--ink3);}
+.bnr-val{fill:var(--ink);font-family:inherit;font-size:19px;font-weight:600;}
+.bnr-bar{fill:var(--ink2);transform-box:fill-box;transform-origin:0 50%;}
+.bnr-bar.b1{fill:var(--ink);}
+.bnr-bar.b3{fill:var(--ink3);}
+.bnr-barecho{fill:var(--ink3);opacity:.16;transform-box:fill-box;transform-origin:0 50%;}
+.bnr-echo{opacity:.2;}
+.bnr-trend{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--bnr-len,400);stroke-dashoffset:0;}
+.bnr-trend.t2nd{stroke:var(--ink3);stroke-width:2;}
+.bnr-dot{fill:var(--ink);}
+@media (prefers-reduced-motion: no-preference){
+.bnr-grid{animation:bnrDrift 26s linear infinite;}
+.bnr-sweep{opacity:1;animation:bnrBand 18s linear infinite;}
+.bnr-sweep.w2{animation-duration:26s;animation-delay:-11s;}
+.bnr-ring{animation:bnrRing 16s cubic-bezier(.33,0,.2,1) infinite;}
+.bnr-g2{animation-delay:1.3s;}
+.bnr-g3{animation-delay:2.6s;}
+.bnr-bar{animation:bnrGrow 16s cubic-bezier(.33,0,.2,1) infinite;}
+.bnr-bar.b2{animation-delay:.8s;}
+.bnr-bar.b3{animation-delay:1.6s;}
+.bnr-barecho{animation:bnrGrow 16s cubic-bezier(.33,0,.2,1) infinite;}
+.bnr-barecho.e1{animation-delay:.45s;}
+.bnr-barecho.e2{animation-delay:1.25s;}
+.bnr-barecho.e3{animation-delay:2.05s;}
+.bnr-trend{animation:bnrDraw 16s ease-in-out infinite;}
+.bnr-trend.t2nd{animation-delay:1.4s;}
+.bnr-trend.echo{animation-delay:.6s;}
+.bnr-area{animation:bnrFade 16s ease-in-out infinite;}
+.bnr-dot{animation:bnrFade 16s ease-in-out infinite;animation-delay:.6s;}
+.bnr-sheen{animation:bnrShimmer 16s ease-in-out infinite;}
+.bnr-sheen.t2{animation-delay:1s;}
+.bnr-sheen.t3{animation-delay:2s;}
+.bnr-sheen.t4{animation-delay:3s;}
+@keyframes bnrDrift{from{transform:translate(0,0);}to{transform:translate(-40px,-40px);}}
+@keyframes bnrBand{from{transform:translateX(0);}to{transform:translateX(1020px);}}
+@keyframes bnrRing{0%,5%{stroke-dashoffset:213.6;}35%,72%{stroke-dashoffset:var(--bnr-end);}92%,100%{stroke-dashoffset:213.6;}}
+@keyframes bnrGrow{0%,5%{transform:scaleX(.03);}30%,72%{transform:scaleX(1);}92%,100%{transform:scaleX(.03);}}
+@keyframes bnrDraw{0%,5%{stroke-dashoffset:var(--bnr-len,400);opacity:.6;}42%{stroke-dashoffset:0;opacity:1;}74%{opacity:1;}90%{opacity:0;}100%{stroke-dashoffset:var(--bnr-len,400);opacity:0;}}
+@keyframes bnrFade{0%,8%{opacity:0;}45%,74%{opacity:1;}90%,100%{opacity:0;}}
+@keyframes bnrShimmer{0%,10%{opacity:0;}18%{opacity:.45;}32%,100%{opacity:0;}}
+}
+.lab-item:focus-visible,.lab-sub:focus-visible,.lab-menu:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.note p{margin:0;}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.gate-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;max-width:420px;width:100%;}
+.gate-card h1{font-size:22px;margin:0 0 6px;}
+.gate-card p{color:var(--ink2);font-size:14px;margin:0 0 18px;}
+.gate-card label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+.gate-card input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;margin-bottom:14px;background:var(--bg);color:var(--ink);}
+.gate-card button{width:100%;padding:10px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:inherit;font-weight:600;cursor:pointer;}
+.gate-card input:focus-visible,.gate-card button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div id="gateContent" style="display:none">
+<div class="lab" id="lab">
+  <header class="lab-top">
+    <button class="lab-menu" type="button" aria-label="Menu" aria-expanded="false" id="menuBtn">☰</button>
+    <span class="lab-brand">Flight Deck — Catch-up Prompts</span>
+  </header>
+  <nav class="lab-side" id="side" aria-label="Contents"></nav>
+  <main id="top">
+    <div class="lab-wrap">
+      <div class="lab-banner" id="labBanner"></div>
+      <span class="lab-pill">Catch-up only</span>
+      <h1 class="lab-title">ITSM Flight Deck: catch-up prompts</h1>
+      <p class="lab-sub-title">Recovery material. Not the main path. One from-scratch prompt per exercise, each rebuilding the cumulative end state of exercises 1 to N in a single shot.</p>
+      <div class="lab-body" id="labBody"></div>
+      <footer class="lab-foot" id="labFoot"></footer>
+    </div>
+  </main>
+</div>
+</div>
+<div class="gate" id="gateLocked">
+  <form class="gate-card" method="get" action="x_snc_itsm_flightd_lab_build.do">
+    <h1>Lab password required</h1>
+    <p>Catch-up prompts for learners who need to skip ahead. The lab itself is on the public exercise page. Ask your lab host for the password.</p>
+    <label for="key">Password</label>
+    <input id="key" name="key" type="password" autocomplete="off" autofocus="autofocus" />
+    <button type="submit">Unlock</button>
+    <p style="margin:14px 0 0;font-size:13px;">Already have it? Append ?key= and the password to this page’s URL.</p>
+  </form>
+</div>
+<script>
+// Client-side gate. Fails closed: #gateContent is display:none in the markup
+// and is only revealed on an exact password match.
+(function () {
+  var PASSWORD = 'flightdeck-2026';
+  var locked = document.getElementById('gateLocked');
+  var content = document.getElementById('gateContent');
+  var supplied = '';
+  try {
+    supplied = new URLSearchParams(window.location.search).get('key') || '';
+  } catch (e) {
+    supplied = '';
+  }
+  var unlocked = supplied === PASSWORD;
+  if (locked) { locked.style.display = unlocked ? 'none' : ''; }
+  if (content) { content.style.display = unlocked ? '' : 'none'; }
+})();
+</script>
+<script>
+// All prose lives here as JS string literals. The SDK pretty-prints the
+// sys_ui_page html field, which pushes every inline tag in running text onto
+// its own line and destroys the spacing around it. String literals inside a
+// script block survive the XML round-trip byte for byte, so the body and the
+// footer are injected instead of being authored as markup.
+var BODY = [
+  '<div class="note"><p><strong>The lab prompts are not on this page.</strong> The prompts a learner works through live on the public <a href="x_snc_itsm_flightd_lab.do">exercise sequence</a>, one per exercise, and they are incremental. What is here is different: each prompt below builds everything up to and including that exercise from nothing, in one shot. It exists so a learner whose exercise 3 went badly can still start exercise 4 from a clean, correct app.</p></div>',
+
+  '<p>Every catch-up prompt below assumes the five Flux Lux skills are already installed from <a href="https://github.com/leojacinto/flux" target="_blank" rel="noopener noreferrer">github.com/leojacinto/flux</a>, because without them Build Agent invents its way through the prompt and hands back a green build and a blank page.</p>',
+
+  '<h2 id="how-to-use">How to use this page</h2>',
+  '<ol>',
+  '  <li>Work out which exercise the learner is about to start.</li>',
+  '  <li>Hand them the catch-up prompt for the exercise <strong>before</strong> that one. Starting exercise 4 means they want the end state after exercise 3.</li>',
+  '  <li>Have them run it in a <strong>fresh</strong> scope and directory rather than on top of the half-built app. Mixed state is harder to debug than a rebuild.</li>',
+  '  <li>Send them back to the lab page to carry on from the exercise they are actually on.</li>',
+  '</ol>',
+  '<p>The reference fragments under each prompt are for when the agent gets one specific detail wrong. Hand over a fragment, not whole files &mdash; whole files teach nothing and tend to break on scope names.</p>',
+  '<p>The finished reference app lives in scope <code>x_snc_itsm_flightd</code> and runs at <code>/aiux/itsm-flight-deck/home</code>.</p>',
+
+  '<h2 id="manifest">File manifest</h2>',
+  '<div class="tablewrap"><table>',
+  '  <thead><tr><th>File</th><th>Introduced</th><th>Purpose</th></tr></thead>',
+  '  <tbody>',
+  '    <tr><td><code>aiux.json</code></td><td>Ex 2</td><td>projectId, basename, landing, srcDir</td></tr>',
+  '    <tr><td><code>src/lux/application.js</code></td><td>Ex 2</td><td>nav shell, 4 sidebar items, active-path mapping</td></tr>',
+  '    <tr><td><code>src/lux/theme.js</code></td><td>Ex 2</td><td>colour and shape tokens</td></tr>',
+  '    <tr><td><code>src/lux/utils/document-title.js</code></td><td>Ex 2</td><td>WCAG 2.4.2 tab title, SSR-safe</td></tr>',
+  '    <tr><td><code>src/lux/pages/home/page.js</code></td><td>Ex 2, extended Ex 3</td><td>tiles and table, then charts</td></tr>',
+  '    <tr><td><code>src/lux/pages/list/[table]/page.js</code></td><td>Ex 2</td><td>one route for all three tables</td></tr>',
+  '    <tr><td><code>src/lux/loaders/flight-deck-loader.js</code></td><td>Ex 2, extended Ex 3</td><td>client-side aggregation</td></tr>',
+  '    <tr><td><code>src/lux/components/count-up.js</code></td><td>Ex 3</td><td>animated numbers</td></tr>',
+  '    <tr><td><code>src/lux/components/radial-gauge.js</code></td><td>Ex 3</td><td>priority gauges, arc tween</td></tr>',
+  '    <tr><td><code>src/lux/components/state-bar-chart.js</code></td><td>Ex 3</td><td>bars, enter/update/exit</td></tr>',
+  '    <tr><td><code>src/lux/components/trend-chart.js</code></td><td>Ex 3</td><td>14-day trend, path draw</td></tr>',
+  '    <tr><td><code>src/lux/pages/record/[table]/[id]/page.js</code></td><td>Ex 3</td><td>record provider and widgets</td></tr>',
+  '    <tr><td><code>scripts/seed-flight-deck-demo.js</code></td><td>setup</td><td>demo data, two-pass</td></tr>',
+  '    <tr><td><code>scripts/teardown-flight-deck-demo.js</code></td><td>setup</td><td>removes demo data</td></tr>',
+  '  </tbody>',
+  '</table></div>',
+
+  '<h2 id="ex1">End state after exercise 1</h2>',
+  '<p>Nothing is built in exercise 1 &mdash; it is a question about what AIUX ships, and the answer is that there is no out-of-box ITSM dashboard. There is no catch-up prompt, because there is no app yet.</p>',
+  '<p>A learner who got exercise 1 wrong does not need code. Give them the answer and the reasoning from the <a href="x_snc_itsm_flightd_lab_answers.do">answer key</a>, then send them to exercise 2.</p>',
+
+  '<h2 id="ex2">End state after exercise 2</h2>',
+  '<h3 id="ex2-prompt">Catch-up prompt</h3>',
+  '<p>From scratch, in a fresh scope and directory. Produces the whole exercise 2 end state: tiles, a state table and three list routes. Hand this to someone about to start exercise 3.</p>',
+  '<pre><code>Scaffold and build a standalone Lux (AIUX) ITSM flight deck app in',
+  'a new scope using --template javascript.aiux. Standalone, not the',
+  'extension template. Tables and counts only: no charts, no',
+  'animation, no record route.',
+  '',
+  'aiux.json needs a non-empty projectId matching the scope, plus',
+  'basename, landing /home and srcDir matching the real folders.',
+  '',
+  'application.js uses applicationLayout \'aiux-nav-layout\' with four',
+  'sidebar items: Flight deck /home, Incidents /list/incident, Changes',
+  '/list/change_request, Problems /list/problem, and highlights the',
+  'item for the current route.',
+  '',
+  '/home has summary tiles with plain counts - my open incidents, my',
+  'open changes, my open problems, incidents closed in the last 14',
+  'days - plus a plain HTML table of my open incidents by state. No',
+  'SVG.',
+  '',
+  '/list/&lt;table&gt; is one parameterised route serving incident,',
+  'change_request and problem with aiux-list-connected and',
+  'ListDataManager. :host { display: contents } on the list page. Bind',
+  '@aiux-list-connected:reference-link-clicked, never the inner',
+  'aiux-list:* events.',
+  '',
+  'Rules: Lit plus @servicenow/aiux only, no React, no UI Pages.',
+  'Components extend AIUXElement. All strings via i18n.getMessage()',
+  'imported from @servicenow/aiux/aiux-services/src/i18n.js, never',
+  'from the aiux-services barrel. Do not fetch in loader() - fetch',
+  'client-side in firstUpdated() behind if (isServer) return; with',
+  'aiuxFetch, and handle loading, error and empty states.',
+  '"Assigned to me" is assigned_to=javascript:gs.getUserID(). Verify',
+  'any @servicenow/aiux/aiux-components-&lt;x&gt; subpath exists in',
+  'node_modules before importing it. Then build, install and report',
+  'what you could not verify.</code></pre>',
+
+  '<h3 id="ex2-aiux">aiux.json</h3>',
+  '<pre><code>{',
+  '  "name": "ITSM Flight Deck",',
+  '  "projectId": "x_snc_itsm_flightd",',
+  '  "basename": "itsm-flight-deck",',
+  '  "landing": "/home",',
+  '  "srcDir": "src/lux",',
+  '  "development": { "token": "" },',
+  '  "build": { "exclude": ["**/*.test.js", "**/test/**"] }',
+  '}</code></pre>',
+
+  '<h3 id="ex2-app">application.js &mdash; the parts that matter</h3>',
+  '<pre><code>import {navLayoutContext} from \'@servicenow/aiux/aiux-components-nav\';',
+  'import {i18n} from \'@servicenow/aiux/aiux-services/src/i18n.js\';',
+  'import {FlightDeckTheme} from \'./theme.js\';',
+  '',
+  'const NAV_ITEMS = [',
+  '  {icon: \'home\', title: \'Flight deck\', path: \'/home\'},',
+  '  {icon: \'list-outline\', title: \'Incidents\', path: \'/list/incident\'},',
+  '  {icon: \'document-outline\', title: \'Changes\', path: \'/list/change_request\'},',
+  '  {icon: \'alert-circle-outline\', title: \'Problems\', path: \'/list/problem\'}',
+  '];',
+  '',
+  '// /record/incident/&lt;id&gt; keeps /list/incident highlighted',
+  'export function resolveActivePath(pagePath) {',
+  '  if (!pagePath) return \'\';',
+  '  const record = pagePath.match(/^\\/record\\/([^/]+)/);',
+  '  return record ? `/list/${record[1]}` : pagePath;',
+  '}',
+  '',
+  'export default {',
+  '  appTheme: FlightDeckTheme,',
+  '  applicationLayout: \'aiux-nav-layout\',',
+  '  setup(ctx) {',
+  '    const activePath = resolveActivePath(ctx?.pagePath);',
+  '    navLayoutContext.set({',
+  '      ...navLayoutContext.get(),',
+  '      appTitle: i18n.getMessage(\'ITSM Flight Deck\'),',
+  '      features: {menus: false, logo: true, userSession: false,',
+  '        profile: true, helpPanel: true, chat: ctx?.chat?.enabled === true},',
+  '      items: NAV_ITEMS.map(item =&gt; ({',
+  '        icon: item.icon,',
+  '        title: i18n.getMessage(item.title),',
+  '        action: {type: \'navigate\', path: item.path},',
+  '        ...(activePath === item.path &amp;&amp; {active: true})',
+  '      })),',
+  '      defaultLogoFull: \'servicenow\',',
+  '      defaultLogoIcon: \'servicenow\'',
+  '    });',
+  '  },',
+  '  teardown() {',
+  '    navLayoutContext.set({items: [], defaultLogoFull: null, defaultLogoIcon: null});',
+  '  }',
+  '};</code></pre>',
+  '<div class="note"><p>Note the i18n import: the leaf <code>aiux-services/src/i18n.js</code>, not the barrel. The barrel breaks the SSR build &mdash; see the answer key.</p></div>',
+
+  '<h3 id="ex2-title">utils/document-title.js</h3>',
+  '<pre><code>export function setDocumentTitle(title) {',
+  '  if (typeof document === \'undefined\' || !title) return;',
+  '  document.title = title;',
+  '}</code></pre>',
+
+  '<h3 id="ex2-list">The list page &mdash; the three lines people get wrong</h3>',
+  '<pre><code>// 1. host MUST be display:contents or the list collapses',
+  'static styles = css`:host { display: contents; }`;',
+  '',
+  '// 2. loader does no network work',
+  'static async loader(ctx) {',
+  '  return {table: ctx?.params?.table ?? \'\', basePath: ctx?.basePath ?? \'\'};',
+  '}',
+  '',
+  '// 3. bind the aiux-list-connected event, never the inner aiux-list one',
+  'render() {',
+  '  const {table} = this.loaderData || {};',
+  '  return html`&lt;aiux-list-connected',
+  '    table=${table}',
+  '    @aiux-list-connected:reference-link-clicked=${this._onRowClick}',
+  '  &gt;&lt;/aiux-list-connected&gt;`;',
+  '}</code></pre>',
+
+  '<h3 id="ex2-home">The tiles-only home page</h3>',
+  '<p>Strip the chart imports and chart sections out of the exercise 3 home page, keep the tiles, and render the state breakdown as a table:</p>',
+  '<pre><code>&lt;div class="tablewrap"&gt;',
+  '  &lt;table&gt;',
+  '    &lt;caption&gt;${i18n.getMessage(\'My open incidents by state\')}&lt;/caption&gt;',
+  '    &lt;thead&gt;&lt;tr&gt;',
+  '      &lt;th scope="col"&gt;${i18n.getMessage(\'State\')}&lt;/th&gt;',
+  '      &lt;th scope="col"&gt;${i18n.getMessage(\'Open records\')}&lt;/th&gt;',
+  '    &lt;/tr&gt;&lt;/thead&gt;',
+  '    &lt;tbody&gt;',
+  '      ${(data.states || []).map(row =&gt; html`&lt;tr&gt;',
+  '        &lt;th scope="row"&gt;&lt;a href=${row.href}&gt;${row.label}&lt;/a&gt;&lt;/th&gt;',
+  '        &lt;td&gt;${row.value}&lt;/td&gt;',
+  '      &lt;/tr&gt;`)}',
+  '    &lt;/tbody&gt;',
+  '  &lt;/table&gt;',
+  '&lt;/div&gt;</code></pre>',
+
+  '<h2 id="ex3">End state after exercise 3</h2>',
+  '<h3 id="ex3-prompt">Catch-up prompt</h3>',
+  '<p>From scratch, in a fresh scope and directory. Produces exercises 2 and 3 in one shot: the app, the list routes, the animated visuals and the record route. Hand this to someone about to start exercise 4.</p>',
+  '<pre><code>Scaffold and build a standalone Lux (AIUX) ITSM flight deck app in',
+  'a new scope using --template javascript.aiux. Standalone, not the',
+  'extension template.',
+  '',
+  'Base app:',
+  '- aiux.json with a non-empty projectId matching the scope, plus',
+  '  basename, landing /home and srcDir matching the real folders.',
+  '- application.js with applicationLayout \'aiux-nav-layout\' and four',
+  '  sidebar items: Flight deck /home, Incidents /list/incident,',
+  '  Changes /list/change_request, Problems /list/problem.',
+  '- /list/&lt;table&gt; as one parameterised route serving incident,',
+  '  change_request and problem with aiux-list-connected and',
+  '  ListDataManager, :host { display: contents } on the page, and',
+  '  @aiux-list-connected:reference-link-clicked bound for row clicks',
+  '  - never the inner aiux-list:* events.',
+  '- /home with summary tiles: my open incidents, my open changes, my',
+  '  open problems, incidents closed in the last 14 days.',
+  '',
+  'Visuals on /home, with d3 pinned at exactly 7.9.0 - no ranges, no',
+  'latest:',
+  '- animated count-up on each tile number',
+  '- a radial gauge per priority band (P1, P2, P3+) with arc tween',
+  '- a horizontal bar chart of my open work by state with',
+  '  enter/update/exit transitions',
+  '- a 14-day trend of incidents assigned versus closed with an',
+  '  animated path draw',
+  'Every chart element links into the matching filtered list, and',
+  'every chart has a text or table equivalent.',
+  '',
+  'Record route:',
+  '- /record/&lt;table&gt;/&lt;id&gt; using aiux-record-provider with the',
+  '  out-of-box record form, related lists, activity stream and',
+  '  attachments. onOpenRecord is a property callback, not an event:',
+  '  dot-bind it, and it receives (table, sysId) as two arguments.',
+  '- Map /record/&lt;table&gt;/&lt;id&gt; back to /list/&lt;table&gt; so the sidebar',
+  '  keeps the owning list highlighted.',
+  '',
+  'Rules: Lit plus @servicenow/aiux only, no React, no UI Pages.',
+  'Components extend AIUXElement. Import d3 statically with',
+  'import * as d3 from \'d3\' - never await import(\'d3\'), which builds',
+  'clean and then never draws. Draw only in firstUpdated/updated',
+  'behind if (isServer) return;; render() emits a static svg shell and',
+  'never touches document, window or ResizeObserver. Each chart',
+  'constrains its own size in its own styles. Tear down on disconnect:',
+  'interrupt transitions, cancel animation frames, disconnect',
+  'observers. Honour prefers-reduced-motion by showing the final state',
+  'with no transitions. role="img" plus an accessible name on every',
+  'svg. Works at 320px in light and dark themes. All strings via',
+  'i18n.getMessage() imported from',
+  '@servicenow/aiux/aiux-services/src/i18n.js, never the barrel, with',
+  'positional placeholders and an array of values. Do not fetch in',
+  'loader() - fetch client-side in firstUpdated() behind isServer with',
+  'aiuxFetch, prefer /api/now/table over /api/now/stats and aggregate',
+  'in JS. "Assigned to me" is assigned_to=javascript:gs.getUserID().',
+  'Verify any @servicenow/aiux/aiux-components-&lt;x&gt; subpath exists in',
+  'node_modules before importing it. Then build, install, check the',
+  'browser console on /home, a list route and a real record route, and',
+  'report what you could not verify.</code></pre>',
+
+  '<h3 id="ex3-d3">The d3 import &mdash; the single biggest trap</h3>',
+  '<pre><code>// WRONG. Builds clean, then silently never draws in the browser.',
+  'this._d3 = await import(\'d3\');',
+  '',
+  '// RIGHT. Rollup bundles it into the page chunk.',
+  'import * as d3 from \'d3\';</code></pre>',
+  '<p>Static import is SSR-safe because d3 touches no DOM at module scope. The real rule is narrower than &quot;never import d3 at module scope&quot;: never <em>use</em> d3 during <code>render()</code> or <code>loader()</code>.</p>',
+
+  '<h3 id="ex3-gauge">Arc tween, interrupt, and reduced motion</h3>',
+  '<pre><code>#draw(animate) {',
+  '  const svg = this.renderRoot?.querySelector(\'svg\');',
+  '  if (!svg) return;',
+  '  const target = this.#fraction * 2 * Math.PI;',
+  '  const arc = d3.arc().innerRadius(46).outerRadius(60)',
+  '    .startAngle(0).cornerRadius(7);',
+  '  const fill = d3.select(svg).select(\'.fill\');',
+  '',
+  '  if (!animate || this.#reducedMotion) {',
+  '    this.#currentAngle = target;',
+  '    fill.interrupt().attr(\'d\', arc({endAngle: target}));',
+  '    return;',
+  '  }',
+  '  const from = this.#currentAngle;',
+  '  fill.interrupt().transition().duration(600)',
+  '    .attrTween(\'d\', () =&gt; {',
+  '      const i = d3.interpolate(from, target);',
+  '      return t =&gt; arc({endAngle: i(t)});',
+  '    })',
+  '    .on(\'end\', () =&gt; { this.#currentAngle = target; });',
+  '}',
+  '',
+  'disconnectedCallback() {',
+  '  super.disconnectedCallback();',
+  '  this.#disposed = true;',
+  '  this.#resizeObserver?.disconnect();',
+  '  const svg = this.renderRoot?.querySelector(\'svg\');',
+  '  if (svg) d3.select(svg).selectAll(\'*\').interrupt();',
+  '}</code></pre>',
+
+  '<h3 id="ex3-size">Charts must constrain themselves</h3>',
+  '<pre><code>/* In the chart component\'s own static styles, NOT the host page. */',
+  ':host { display: block; width: 100%; max-width: 7.5rem; }',
+  '.gauge { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }</code></pre>',
+  '<p>Relying on a parent class or Tailwind layout classes makes the SVG render full-width for one frame and snap down. Symptom: huge on first load, correct after navigating away and back.</p>',
+
+  '<h3 id="ex3-record">Record route binding</h3>',
+  '<pre><code>// onOpenRecord is a property callback, not an event.',
+  '// @onOpenRecord silently does nothing.',
+  '_handleOpenRecord = (table, sysId) =&gt; {',
+  '  if (table &amp;&amp; sysId) navigate(`/record/${table}/${sysId}`);',
+  '};',
+  '',
+  'render() {',
+  '  const {table, id, rawData} = this.loaderData || {};',
+  '  return html`&lt;aiux-record-provider',
+  '    table=${table} sysId=${id} .data=${rawData}',
+  '    show-error-details="true"',
+  '    .onOpenRecord=${this._handleOpenRecord}',
+  '  &gt;',
+  '    &lt;aiux-record-form&gt;&lt;/aiux-record-form&gt;',
+  '    &lt;aiux-record-attachments&gt;&lt;/aiux-record-attachments&gt;',
+  '    &lt;aiux-record-activity-stream&gt;&lt;/aiux-record-activity-stream&gt;',
+  '    &lt;aiux-record-related-lists&gt;&lt;/aiux-record-related-lists&gt;',
+  '  &lt;/aiux-record-provider&gt;`;',
+  '}</code></pre>',
+  '<div class="note"><p>Confirm those four child tags exist in the installed package version before shipping. A non-existent <code>aiux-*</code> tag renders as an empty element with no error.</p></div>',
+
+  '<h3 id="ex3-data">The data layer</h3>',
+  '<pre><code>// "assigned to me" is never a hardcoded sys_id - the platform',
+  '// evaluates this in the calling session.',
+  'const MINE = \'assigned_to=javascript:gs.getUserID()\';',
+  'export const MY_OPEN = `${MINE}^active=true`;',
+  'const SINCE = `javascript:gs.daysAgoStart(13)`;',
+  '',
+  'async function fetchRows(table, query, fields) {',
+  '  const qs = new URLSearchParams({',
+  '    sysparm_query: query,',
+  '    sysparm_fields: fields,',
+  '    sysparm_display_value: \'all\',',
+  '    sysparm_exclude_reference_link: \'true\',',
+  '    sysparm_limit: \'1000\'',
+  '  }).toString();',
+  '  const resp = await aiuxFetch(`/api/now/table/${table}?${qs}`,',
+  '    {headers: {Accept: \'application/json\'}});',
+  '  if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);',
+  '  const json = await resp.json();',
+  '  return Array.isArray(json?.result) ? json.result : [];',
+  '}</code></pre>',
+  '<p>Aggregate in JS rather than calling <code>/api/now/stats</code> &mdash; fewer cross-scope and ACL surprises. <code>sysparm_display_value=all</code> returns each field as <code>{value, display_value}</code> so raw codes drive grouping while labels stay platform-translated.</p>',
+
+  '<h2 id="ex4">End state after exercise 4</h2>',
+  '<h3 id="ex4-prompt">Catch-up prompt</h3>',
+  '<p>From scratch, in a fresh scope and directory. Produces exercises 2, 3 and 4 in one shot &mdash; the complete reference app. Hand this to someone who needs the finished thing, for example to demo it.</p>',
+  '<pre><code>Scaffold and build the complete standalone Lux (AIUX) ITSM flight',
+  'deck app in a new scope using --template javascript.aiux.',
+  'Standalone, not the extension template.',
+  '',
+  'Base app:',
+  '- aiux.json with a non-empty projectId matching the scope, plus',
+  '  basename, landing /home and srcDir matching the real folders.',
+  '- application.js with applicationLayout \'aiux-nav-layout\' and four',
+  '  sidebar items: Flight deck /home, Incidents /list/incident,',
+  '  Changes /list/change_request, Problems /list/problem.',
+  '- /list/&lt;table&gt; as one parameterised route serving incident,',
+  '  change_request and problem with aiux-list-connected and',
+  '  ListDataManager, :host { display: contents } on the page, and',
+  '  @aiux-list-connected:reference-link-clicked bound for row clicks.',
+  '- /home with summary tiles: my open incidents, my open changes, my',
+  '  open problems, incidents closed in the last 14 days.',
+  '',
+  'Animated visuals on /home, with d3 pinned at exactly 7.9.0:',
+  'animated count-up on each tile, a radial gauge per priority band',
+  '(P1, P2, P3+) with arc tween, a horizontal bar chart of my open',
+  'work by state with enter/update/exit transitions, and a 14-day',
+  'trend of incidents assigned versus closed with an animated path',
+  'draw. Every chart element links into the matching filtered list and',
+  'has a text or table equivalent.',
+  '',
+  'Record route: /record/&lt;table&gt;/&lt;id&gt; using aiux-record-provider with',
+  'the out-of-box record form, related lists, activity stream and',
+  'attachments. onOpenRecord is a property callback, not an event:',
+  'dot-bind it, and it receives (table, sysId). Map',
+  '/record/&lt;table&gt;/&lt;id&gt; back to /list/&lt;table&gt; for sidebar',
+  'highlighting.',
+  '',
+  'Otto (Now Assist) in context:',
+  '- chatDeploymentChannelSysId in aiux.json',
+  '- ctx.chat.enabled passed through setup(ctx)',
+  '- features.chat on navLayoutContext in application.js',
+  'Query sys_now_assist_deployment_channel first and reuse an existing',
+  'active row where you can rather than inventing field values. If a',
+  'row is needed, declare it in Fluent as a Record in a *.now.ts file',
+  '- never script it into existence - with document_table',
+  'sys_aix_experience, document_id set to this app\'s own experience',
+  'sys_id, experience ai_native_chat and active true. Confirm the chat',
+  'affordance appears in the nav shell and actually opens.',
+  '',
+  'Rules: Lit plus @servicenow/aiux only, no React, no UI Pages.',
+  'Components extend AIUXElement. Import d3 statically with',
+  'import * as d3 from \'d3\' - never await import(\'d3\'). Draw only in',
+  'firstUpdated/updated behind if (isServer) return;. Tear down on',
+  'disconnect. Honour prefers-reduced-motion. role="img" plus an',
+  'accessible name on every svg. 320px, light and dark themes. All',
+  'strings via i18n.getMessage() imported from',
+  '@servicenow/aiux/aiux-services/src/i18n.js, never the barrel, with',
+  'positional placeholders and an array of values. Do not fetch in',
+  'loader() - fetch client-side in firstUpdated() with aiuxFetch,',
+  'prefer /api/now/table over /api/now/stats. "Assigned to me" is',
+  'assigned_to=javascript:gs.getUserID(). Verify any',
+  '@servicenow/aiux/aiux-components-&lt;x&gt; subpath exists in node_modules',
+  'before importing it. Then build, install and report what you could',
+  'not verify.</code></pre>',
+  '<h3 id="ex4-config">The three app-side changes</h3>',
+  '<pre><code>// aiux.json',
+  '"chatDeploymentChannelSysId": "0c697083ffd803104846fffffffffffd"',
+  '',
+  '// application.js - inside setup(ctx)',
+  'features: { /* ... */ chat: ctx?.chat?.enabled === true }</code></pre>',
+  '<h3 id="ex4-fluent">The Fluent record</h3>',
+  '<pre><code>import { Record } from \'@servicenow/sdk/core\'',
+  '',
+  'Record({',
+  '  $id: Now.ID[\'otto-channel\'],',
+  '  table: \'sys_now_assist_deployment_channel\',',
+  '  data: {',
+  '    document_table: \'sys_aix_experience\',',
+  '    document_id: \'&lt;your experience sys_id&gt;\',',
+  '    experience: \'ai_native_chat\',',
+  '    active: \'true\'',
+  '  }',
+  '})</code></pre>',
+  '<p>This app&rsquo;s experience sys_id is <code>7383af647f17cc33fff486fb463a0c02</code>. Learners must use their own.</p>',
+
+  '<h2 id="seed">Seed and teardown</h2>',
+  '<p>Both live in <code>scripts/</code> in the reference app. Run them in the <strong>global</strong> scope. The shape that matters:</p>',
+  '<pre><code>// Pass 1: insert with business rules ON so number and priority',
+  '// are allocated the way the platform intends.',
+  '// Pass 2: reopen each row with workflow OFF to force what the',
+  '// rules ate.',
+  'var fix = new GlideRecord(\'incident\');',
+  'if (fix.get(sysId)) {',
+  '  fix.setWorkflow(false);      // refused cross-scope - run in global',
+  '  fix.autoSysFields(false);',
+  '  fix.setValue(\'assigned_to\', ASSIGNEE);',
+  '  fix.setValue(\'state\', state);',
+  '  fix.setValue(\'active\', isClosed ? false : true);',
+  '  fix.setValue(\'opened_at\', daysAgo(n));',
+  '  fix.update();',
+  '}</code></pre>',
+  '<p>Set <code>impact</code> and <code>urgency</code>, never <code>priority</code> &mdash; priority is derived. 1/1 gives P1, 1/2 gives P2, 2/2 gives P3, 2/3 gives P4.</p>'
+].join('\n');
+
+var FOOT = [
+  '<p>ITSM Flight Deck lab &mdash; catch-up material. The lab itself is on the public exercise page.</p>',
+  '<p>Prepared by <a href="https://www.linkedin.com/in/leojmfrancia/" target="_blank" rel="noopener noreferrer">Leo Francia</a>, not an official ServiceNow guide.</p>'
+].join('\n');
+
+document.getElementById('labBody').innerHTML = BODY;
+document.getElementById('labFoot').innerHTML = FOOT;
+</script>
+<script>
+(function () {
+  var ICONS = {
+    home: '<path fill="currentColor" d="M10 1.9 2 8v10h6v-6h4v6h6V8z"/>',
+    list: '<path fill="currentColor" d="M3 5h14v2H3zM3 9h14v2H3zM3 13h14v2H3z"/>',
+    data: '<path fill="currentColor" d="M3 3h2v14H3zM7.5 8h2v9h-2zM12 5h2v12h-2zM16.5 10h2v7h-2z"/>',
+    chat: '<path fill="currentColor" d="M3 4h14v9H8l-5 4z"/>',
+    link: '<path fill="currentColor" d="M3 5h14v2H3zM3 9h9v2H3z"/>'
+  };
+  var NAV = [
+    { id: 'how-to-use', text: 'How to use this page', icon: 'home', kids: [] },
+    { id: 'manifest', text: 'File manifest', icon: 'list', kids: [] },
+    { id: 'ex1', text: 'End state after exercise 1', icon: 'link', kids: [] },
+    { id: 'ex2', text: 'End state after exercise 2', icon: 'list', kids: [
+      { id: 'ex2-prompt', text: 'Catch-up prompt' },
+      { id: 'ex2-aiux', text: 'aiux.json' },
+      { id: 'ex2-app', text: 'application.js' },
+      { id: 'ex2-title', text: 'document-title.js' },
+      { id: 'ex2-list', text: 'The list page' },
+      { id: 'ex2-home', text: 'Tiles-only home page' }
+    ] },
+    { id: 'ex3', text: 'End state after exercise 3', icon: 'data', kids: [
+      { id: 'ex3-prompt', text: 'Catch-up prompt' },
+      { id: 'ex3-d3', text: 'The d3 import' },
+      { id: 'ex3-gauge', text: 'Arc tween and teardown' },
+      { id: 'ex3-size', text: 'Self-constraining charts' },
+      { id: 'ex3-record', text: 'Record route binding' },
+      { id: 'ex3-data', text: 'The data layer' }
+    ] },
+    { id: 'ex4', text: 'End state after exercise 4', icon: 'chat', kids: [
+      { id: 'ex4-prompt', text: 'Catch-up prompt' },
+      { id: 'ex4-config', text: 'App-side changes' },
+      { id: 'ex4-fluent', text: 'The Fluent record' }
+    ] },
+    { id: 'seed', text: 'Seed and teardown', icon: 'link', kids: [] }
+  ];
+  var lab = document.getElementById('lab');
+  var side = document.getElementById('side');
+  var menuBtn = document.getElementById('menuBtn');
+  var open = {};
+  var active = 'top';
+  function svg(n) {
+    return '<svg class="nav-svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">' + (ICONS[n] || ICONS.link) + '</svg>';
+  }
+  function render() {
+    var html = '<a class="lab-item' + (active === 'top' ? ' active' : '') + '" href="#top"><span class="ico">' + svg('home') + '</span><span class="lbl">Overview</span></a>';
+    NAV.forEach(function (g) {
+      var kidActive = g.kids.some(function (k) { return k.id === active; });
+      var isActive = active === g.id || kidActive;
+      if (!g.kids.length) {
+        html += '<a class="lab-item' + (isActive ? ' active' : '') + '" href="#' + g.id + '"' + (isActive ? ' aria-current="true"' : '') + '><span class="ico">' + svg(g.icon) + '</span><span class="lbl">' + g.text + '</span></a>';
+        return;
+      }
+      var isOpen = !!open[g.id];
+      html += '<div class="lab-group"><button type="button" class="lab-item' + (isActive ? ' active' : '') + '" data-group="' + g.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '"><span class="ico">' + svg(g.icon) + '</span><span class="lbl">' + g.text + '</span><span class="chev' + (isOpen ? ' open' : '') + '">&#8250;</span></button>';
+      if (isOpen) {
+        html += '<div class="lab-subs">';
+        g.kids.forEach(function (k) {
+          html += '<a class="lab-sub' + (active === k.id ? ' active' : '') + '" href="#' + k.id + '"' + (active === k.id ? ' aria-current="true"' : '') + '>' + k.text + '</a>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+    });
+    side.innerHTML = html;
+  }
+  side.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-group]');
+    if (btn) {
+      var id = btn.getAttribute('data-group');
+      var wasOpen = !!open[id];
+      open[id] = !wasOpen;
+      render();
+      if (!wasOpen) { var el = document.getElementById(id); if (el) el.scrollIntoView(); }
+      return;
+    }
+    if (e.target.closest('a')) {
+      lab.classList.remove('navopen');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  menuBtn.addEventListener('click', function () {
+    var o = !lab.classList.contains('navopen');
+    lab.classList.toggle('navopen', o);
+    menuBtn.setAttribute('aria-expanded', o ? 'true' : 'false');
+  });
+  // Headings only exist once the body has been injected above, so this query
+  // must stay after the injection script.
+  var heads = [].slice.call(document.querySelectorAll('main h2, main h3'));
+  function spy() {
+    var y = window.scrollY + 120;
+    var cur = 'top';
+    heads.forEach(function (h) { if (h.offsetTop <= y) cur = h.id; });
+    if (cur === active) return;
+    active = cur;
+    NAV.forEach(function (g) {
+      if (g.id === cur || g.kids.some(function (k) { return k.id === cur; })) open[g.id] = true;
+    });
+    render();
+  }
+  render();
+  spy();
+  window.addEventListener('scroll', spy, { passive: true });
+})();
+</script>
+<script>
+// Banner graphic. Built here as JS string literals and injected, for the same
+// reason the prose is: the SDK pretty-prints the sys_ui_page html field, which
+// would reflow raw SVG markup and rewrite entities into Jelly tokens. String
+// literals inside a script block survive the XML round-trip untouched.
+//
+// Geometry and composition live here. Every animation lives in the style block
+// inside @media (prefers-reduced-motion: no-preference), so the default - and
+// the reduced-motion case - is the finished frame: gauges at their final arcs,
+// bars at full length, trend line fully drawn. It never renders empty.
+(function () {
+  var host = document.getElementById('labBanner');
+  if (!host) return;
+
+  var S = [];
+  function p(s) { S.push(s); }
+
+  // 14-day trend, two series (assigned, closed), as fractions of plot height.
+  var X0 = 356, X1 = 600, BASE = 296, PLOT = 148;
+  var A = [0.30, 0.38, 0.33, 0.46, 0.55, 0.48, 0.60, 0.68, 0.62, 0.74, 0.70, 0.82, 0.76, 0.88];
+  var B = [0.16, 0.21, 0.26, 0.23, 0.33, 0.29, 0.38, 0.42, 0.35, 0.47, 0.52, 0.45, 0.56, 0.60];
+  var STEP = (X1 - X0) / (A.length - 1);
+
+  function px(i) { return X0 + i * STEP; }
+  function py(v) { return BASE - v * PLOT; }
+
+  function linePath(vals) {
+    var d = '', i;
+    for (i = 0; i < vals.length; i++) {
+      d += (i === 0 ? 'M' : ' L') + px(i).toFixed(1) + ' ' + py(vals[i]).toFixed(1);
+    }
+    return d;
+  }
+
+  // stroke-dashoffset needs a real path length and the svg is not in the
+  // document yet, so measure the polyline arithmetically instead of calling
+  // getTotalLength on an unattached node.
+  function pathLen(vals) {
+    var t = 0, i, dx, dy;
+    for (i = 1; i < vals.length; i++) {
+      dx = px(i) - px(i - 1);
+      dy = py(vals[i]) - py(vals[i - 1]);
+      t += Math.sqrt(dx * dx + dy * dy);
+    }
+    return t.toFixed(1);
+  }
+
+  var i, x, y, cx;
+
+  p('<svg class="bnr" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Abstract animated view of the ITSM Flight Deck dashboard: summary tiles, three priority gauges, a bar chart and a 14-day trend line">');
+
+  p('<defs>');
+  p('<linearGradient id="bnrBandGrad" x1="0" y1="0" x2="1" y2="0">');
+  p('<stop offset="0" stop-color="#ffffff" stop-opacity="0"/>');
+  p('<stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55"/>');
+  p('<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>');
+  p('</linearGradient>');
+  p('<linearGradient id="bnrShimmerGrad" x1="0" y1="0" x2="1" y2="0">');
+  p('<stop offset="0" stop-color="#16191c" stop-opacity="0"/>');
+  p('<stop offset="0.5" stop-color="#16191c" stop-opacity="0.07"/>');
+  p('<stop offset="1" stop-color="#16191c" stop-opacity="0"/>');
+  p('</linearGradient>');
+  p('<linearGradient id="bnrAreaFill" x1="0" y1="0" x2="0" y2="1">');
+  p('<stop offset="0" stop-color="#16191c" stop-opacity="0.16"/>');
+  p('<stop offset="1" stop-color="#16191c" stop-opacity="0.015"/>');
+  p('</linearGradient>');
+  p('</defs>');
+
+  p('<rect x="0" y="0" width="640" height="360" fill="#ededea"/>');
+
+  // Drifting instrument-panel grid. Drawn one cell past every edge so the
+  // one-cell diagonal translate loops seamlessly.
+  p('<g class="bnr-grid">');
+  for (x = -40; x <= 680; x += 40) {
+    p('<line x1="' + x + '" y1="-40" x2="' + x + '" y2="400"/>');
+  }
+  for (y = -40; y <= 400; y += 40) {
+    p('<line x1="-40" y1="' + y + '" x2="680" y2="' + y + '"/>');
+  }
+  p('</g>');
+
+  p('<line class="bnr-div" x1="336" y1="26" x2="336" y2="332"/>');
+
+  // Four summary tiles: number stub, label stub.
+  for (i = 0; i < 4; i++) {
+    x = 36 + i * 146;
+    p('<rect class="bnr-tile" x="' + x + '" y="34" width="130" height="58" rx="8"/>');
+    p('<rect class="bnr-num" x="' + (x + 14) + '" y="48" width="44" height="16" rx="3"/>');
+    p('<rect class="bnr-lbl" x="' + (x + 14) + '" y="72" width="' + (62 + i * 8) + '" height="6" rx="3"/>');
+  }
+  for (i = 0; i < 4; i++) {
+    x = 36 + i * 146;
+    p('<rect class="bnr-sheen t' + (i + 1) + '" x="' + x + '" y="34" width="130" height="58" rx="8" fill="url(#bnrShimmerGrad)"/>');
+  }
+
+  // Three gauge rings on a faint full-ring track, rotated so the arc starts
+  // at twelve o-clock. Final arc lengths come from --bnr-end in the style block.
+  var GAUGES = [[92, 'bnr-g1', '2'], [190, 'bnr-g2', '3'], [288, 'bnr-g3', '7']];
+  for (i = 0; i < 3; i++) {
+    cx = GAUGES[i][0];
+    p('<circle class="bnr-track" cx="' + cx + '" cy="162" r="34"/>');
+    p('<circle class="bnr-ring ' + GAUGES[i][1] + '" cx="' + cx + '" cy="162" r="34" transform="rotate(-90 ' + cx + ' 162)"/>');
+    p('<text class="bnr-val" x="' + cx + '" y="169" text-anchor="middle" aria-hidden="true">' + GAUGES[i][2] + '</text>');
+  }
+
+  // Bar group: label stub, trailing echo, bar, value stub.
+  var BARS = [[196, 'b1', 'e1'], [152, 'b2', 'e2'], [86, 'b3', 'e3']];
+  for (i = 0; i < 3; i++) {
+    y = 234 + i * 28;
+    p('<rect class="bnr-stub" x="36" y="' + (y + 3) + '" width="38" height="6" rx="3"/>');
+    p('<rect class="bnr-barecho ' + BARS[i][2] + '" x="82" y="' + (y - 1) + '" width="' + (BARS[i][0] + 10) + '" height="14" rx="7"/>');
+    p('<rect class="bnr-bar ' + BARS[i][1] + '" x="82" y="' + y + '" width="' + BARS[i][0] + '" height="12" rx="6"/>');
+    p('<rect class="bnr-stub" x="' + (82 + BARS[i][0] + 10) + '" y="' + (y + 3) + '" width="16" height="6" rx="3"/>');
+  }
+
+  // Trend: area fill, offset echo, closed series, assigned series, head dot.
+  p('<line class="bnr-axis" x1="356" y1="296" x2="600" y2="296"/>');
+  p('<path class="bnr-area" d="' + linePath(A) + ' L600 296 L356 296 Z" fill="url(#bnrAreaFill)"/>');
+  p('<g class="bnr-echo" transform="translate(6 4)">');
+  p('<path class="bnr-trend echo" style="--bnr-len:' + pathLen(A) + '" d="' + linePath(A) + '"/>');
+  p('</g>');
+  p('<path class="bnr-trend t2nd" style="--bnr-len:' + pathLen(B) + '" d="' + linePath(B) + '"/>');
+  p('<path class="bnr-trend" style="--bnr-len:' + pathLen(A) + '" d="' + linePath(A) + '"/>');
+  p('<circle class="bnr-dot" cx="600" cy="' + py(A[A.length - 1]).toFixed(1) + '" r="3.5"/>');
+
+  // Ghost sweeps. The group carries the diagonal; the rects translate along
+  // their own rotated x axis, so a plain translateX reads as a diagonal pass.
+  p('<g transform="rotate(16 320 180)">');
+  p('<rect class="bnr-sweep w1" x="-230" y="-260" width="150" height="880" fill="url(#bnrBandGrad)"/>');
+  p('<rect class="bnr-sweep w2" x="-230" y="-260" width="86" height="880" fill="url(#bnrBandGrad)"/>');
+  p('</g>');
+
+  p('</svg>');
+
+  host.innerHTML = S.join('\n');
+})();
+</script>
+</body>
+</html>

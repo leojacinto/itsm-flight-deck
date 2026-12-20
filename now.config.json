@@ -1,0 +1,13 @@
+{
+    "scope": "x_snc_itsm_flightd",
+    "scopeId": "5b5758983b7c5b502366099ea3e45a7e",
+    "name": "ITSM Flight Deck",
+    "metadataDir": "src/plugin-xmls",
+    "appOutputDir": "dist-metadata/app",
+    "packageSourceCodeOnInstance": true,
+    "licensing": {
+        "enforceLicense": "none"
+    },
+    "description": "ITSM Flight Deck",
+    "ideCreated": "IDE"
+}

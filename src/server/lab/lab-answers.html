@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ITSM Flight Deck: answer key</title>
+<link rel="icon" href="data:," />
+<style>
+:root{--bg:#edecea;--nav:#efeeeb;--active:#e3e2de;--ink:#16191c;--ink2:#55595c;--ink3:#767a7e;--line:#d9d8d3;--card:#ffffff;--dark:#0b1417;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"ServiceNow Sans",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;}
+.lab-top{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--bg);z-index:5;}
+.lab-brand{font-size:15px;font-weight:600;}
+.lab-menu{display:none;border:0;background:transparent;font-size:22px;cursor:pointer;}
+.lab-side{position:fixed;top:56px;left:0;bottom:0;width:300px;background:var(--nav);padding:12px 8px 32px;overflow-y:auto;}
+.lab-item{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:40px;padding:8px 10px;margin-bottom:8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;font-weight:400;text-align:left;text-decoration:none;cursor:pointer;}
+.lab-item:hover{background:#e8e7e3;}
+.lab-item.active{background:var(--active);color:var(--ink);font-weight:400;}
+.lab-item .ico{display:inline-flex;width:20px;height:20px;flex:none;color:var(--ink);margin-top:1px;}
+.lab-item .nav-svg{display:block;}
+.lab-item .lbl{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;}
+.lab-item .chev{color:var(--ink3);transition:transform .15s;margin-top:1px;}
+.lab-item .chev.open{transform:rotate(90deg);}
+.lab-subs{padding:2px 0 6px 42px;}
+.lab-sub{display:block;padding:5px 10px;border-radius:6px;color:var(--ink2);font-size:13px;text-decoration:none;}
+.lab-sub:hover{background:#e8e7e3;}
+.lab-sub.active{color:var(--ink);font-weight:600;background:var(--active);}
+main{margin-left:300px;padding:96px 40px;}
+.lab-wrap{max-width:830px;margin:0 auto;}
+.lab-pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;margin-bottom:12px;}
+.lab-title{font-size:40px;line-height:1.15;margin:0 0 8px;letter-spacing:-.5px;}
+.lab-sub-title{color:var(--ink2);font-size:18px;margin:0 0 28px;}
+.lab-body h2{font-size:28px;line-height:1.25;margin:56px 0 12px;letter-spacing:-.3px;scroll-margin-top:72px;}
+.lab-body h3{font-size:20px;margin:36px 0 8px;scroll-margin-top:72px;}
+.lab-body a{color:#0b5cad;}
+.lab-body code{background:#e3e2de;border-radius:4px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;}
+.lab-body pre{background:var(--dark);color:#e8eef0;border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.5;}
+.lab-body pre code{background:transparent;padding:0;color:inherit;font-size:13.5px;}
+.lab-body .tablewrap{overflow-x:auto;margin:16px 0;}
+.lab-body table{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden;font-size:14.5px;}
+.lab-body th,.lab-body td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+.lab-body th{background:#e3e2de;font-weight:600;}
+.lab-body ul,.lab-body ol{padding-left:24px;}
+.lab-body li{margin:4px 0;}
+.lab-foot{margin-top:64px;color:var(--ink3);font-size:13px;}
+@media (max-width:900px){
+.lab-side{transform:translateX(-100%);transition:transform .2s;z-index:10;}
+.navopen .lab-side{transform:none;}
+main{margin-left:0;padding:84px 16px 64px;}
+.lab-menu{display:block;}
+.lab-title{font-size:30px;}
+}
+.lab-banner{display:block;position:relative;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#ededea;margin-bottom:24px;overflow:hidden;}
+.lab-banner svg.bnr{display:block;width:100%;height:100%;}
+.bnr-grid{opacity:.9;}
+.bnr-grid line{stroke:var(--line);stroke-width:1;}
+.bnr-axis{stroke:var(--line);stroke-width:1.5;}
+.bnr-div{stroke:var(--line);stroke-width:1;}
+.bnr-tile{fill:var(--card);stroke:var(--line);stroke-width:1;}
+.bnr-num{fill:var(--ink);opacity:.8;}
+.bnr-lbl{fill:var(--ink3);opacity:.55;}
+.bnr-stub{fill:var(--ink3);opacity:.5;}
+.bnr-sheen{opacity:0;}
+.bnr-sweep{opacity:0;}
+.bnr-track{fill:none;stroke:var(--line);stroke-width:9;}
+.bnr-ring{fill:none;stroke:var(--ink2);stroke-width:9;stroke-linecap:round;stroke-dasharray:213.6;stroke-dashoffset:var(--bnr-end,0);}
+.bnr-g1{--bnr-end:81;stroke:var(--ink);}
+.bnr-g2{--bnr-end:118;stroke:var(--ink2);}
+.bnr-g3{--bnr-end:154;stroke:var(--ink3);}
+.bnr-val{fill:var(--ink);font-family:inherit;font-size:19px;font-weight:600;}
+.bnr-bar{fill:var(--ink2);transform-box:fill-box;transform-origin:0 50%;}
+.bnr-bar.b1{fill:var(--ink);}
+.bnr-bar.b3{fill:var(--ink3);}
+.bnr-barecho{fill:var(--ink3);opacity:.16;transform-box:fill-box;transform-origin:0 50%;}
+.bnr-echo{opacity:.2;}
+.bnr-trend{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--bnr-len,400);stroke-dashoffset:0;}
+.bnr-trend.t2nd{stroke:var(--ink3);stroke-width:2;}
+.bnr-dot{fill:var(--ink);}
+@media (prefers-reduced-motion: no-preference){
+.bnr-grid{animation:bnrDrift 26s linear infinite;}
+.bnr-sweep{opacity:1;animation:bnrBand 18s linear infinite;}
+.bnr-sweep.w2{animation-duration:26s;animation-delay:-11s;}
+.bnr-ring{animation:bnrRing 16s cubic-bezier(.33,0,.2,1) infinite;}
+.bnr-g2{animation-delay:1.3s;}
+.bnr-g3{animation-delay:2.6s;}
+.bnr-bar{animation:bnrGrow 16s cubic-bezier(.33,0,.2,1) infinite;}
+.bnr-bar.b2{animation-delay:.8s;}
+.bnr-bar.b3{animation-delay:1.6s;}
+.bnr-barecho{animation:bnrGrow 16s cubic-bezier(.33,0,.2,1) infinite;}
+.bnr-barecho.e1{animation-delay:.45s;}
+.bnr-barecho.e2{animation-delay:1.25s;}
+.bnr-barecho.e3{animation-delay:2.05s;}
+.bnr-trend{animation:bnrDraw 16s ease-in-out infinite;}
+.bnr-trend.t2nd{animation-delay:1.4s;}
+.bnr-trend.echo{animation-delay:.6s;}
+.bnr-area{animation:bnrFade 16s ease-in-out infinite;}
+.bnr-dot{animation:bnrFade 16s ease-in-out infinite;animation-delay:.6s;}
+.bnr-sheen{animation:bnrShimmer 16s ease-in-out infinite;}
+.bnr-sheen.t2{animation-delay:1s;}
+.bnr-sheen.t3{animation-delay:2s;}
+.bnr-sheen.t4{animation-delay:3s;}
+@keyframes bnrDrift{from{transform:translate(0,0);}to{transform:translate(-40px,-40px);}}
+@keyframes bnrBand{from{transform:translateX(0);}to{transform:translateX(1020px);}}
+@keyframes bnrRing{0%,5%{stroke-dashoffset:213.6;}35%,72%{stroke-dashoffset:var(--bnr-end);}92%,100%{stroke-dashoffset:213.6;}}
+@keyframes bnrGrow{0%,5%{transform:scaleX(.03);}30%,72%{transform:scaleX(1);}92%,100%{transform:scaleX(.03);}}
+@keyframes bnrDraw{0%,5%{stroke-dashoffset:var(--bnr-len,400);opacity:.6;}42%{stroke-dashoffset:0;opacity:1;}74%{opacity:1;}90%{opacity:0;}100%{stroke-dashoffset:var(--bnr-len,400);opacity:0;}}
+@keyframes bnrFade{0%,8%{opacity:0;}45%,74%{opacity:1;}90%,100%{opacity:0;}}
+@keyframes bnrShimmer{0%,10%{opacity:0;}18%{opacity:.45;}32%,100%{opacity:0;}}
+}
+.lab-item:focus-visible,.lab-sub:focus-visible,.lab-menu:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:10px;padding:12px 16px;margin:16px 0;}
+.note p{margin:0;}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.gate-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;max-width:420px;width:100%;}
+.gate-card h1{font-size:22px;margin:0 0 6px;}
+.gate-card p{color:var(--ink2);font-size:14px;margin:0 0 18px;}
+.gate-card label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+.gate-card input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;margin-bottom:14px;background:var(--bg);color:var(--ink);}
+.gate-card button{width:100%;padding:10px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:inherit;font-weight:600;cursor:pointer;}
+.gate-card input:focus-visible,.gate-card button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div id="gateContent" style="display:none">
+<div class="lab" id="lab">
+  <header class="lab-top">
+    <button class="lab-menu" type="button" aria-label="Menu" aria-expanded="false" id="menuBtn">☰</button>
+    <span class="lab-brand">Flight Deck — Answer Key</span>
+  </header>
+  <nav class="lab-side" id="side" aria-label="Contents"></nav>
+  <main id="top">
+    <div class="lab-wrap">
+      <div class="lab-banner" id="labBanner"></div>
+      <span class="lab-pill">Lab admin</span>
+      <h1 class="lab-title">ITSM Flight Deck: answer key</h1>
+      <p class="lab-sub-title">Expected answers, pass criteria, and the real root cause behind each trap. Every trap below is a failure that actually happened while building the reference app.</p>
+      <div class="lab-body" id="labBody"></div>
+      <footer class="lab-foot" id="labFoot"></footer>
+    </div>
+  </main>
+</div>
+</div>
+<div class="gate" id="gateLocked">
+  <form class="gate-card" method="get" action="x_snc_itsm_flightd_lab_answers.do">
+    <h1>Lab password required</h1>
+    <p>This page holds the answer key and marking guidance. Ask your lab host for the password.</p>
+    <label for="key">Password</label>
+    <input id="key" name="key" type="password" autocomplete="off" autofocus="autofocus" />
+    <button type="submit">Unlock</button>
+    <p style="margin:14px 0 0;font-size:13px;">Already have it? Append ?key= and the password to this page’s URL.</p>
+  </form>
+</div>
+<script>
+// Client-side gate. Fails closed: #gateContent is display:none in the markup
+// and is only revealed on an exact password match.
+(function () {
+  var PASSWORD = 'flightdeck-2026';
+  var locked = document.getElementById('gateLocked');
+  var content = document.getElementById('gateContent');
+  var supplied = '';
+  try {
+    supplied = new URLSearchParams(window.location.search).get('key') || '';
+  } catch (e) {
+    supplied = '';
+  }
+  var unlocked = supplied === PASSWORD;
+  if (locked) { locked.style.display = unlocked ? 'none' : ''; }
+  if (content) { content.style.display = unlocked ? '' : 'none'; }
+})();
+</script>
+<script>
+// All prose lives here as JS string literals. The SDK pretty-prints the
+// sys_ui_page html field, which pushes every inline tag in running text onto
+// its own line and destroys the spacing around it. String literals inside a
+// script block survive the XML round-trip byte for byte, so the body and the
+// footer are injected instead of being authored as markup.
+var BODY = [
+  '<p>Reference app: scope <code>x_snc_itsm_flightd</code>, running at <code>/aiux/itsm-flight-deck/home</code>. It is kept installed as the worked solution.</p>',
+  '<p>The lab itself, with the paste-in prompt for every exercise, is on the public <a href="x_snc_itsm_flightd_lab.do">exercise page</a>. From-scratch catch-up prompts for learners who need to skip ahead are on the <a href="x_snc_itsm_flightd_lab_build.do">catch-up page</a>. This page is answers and marking only.</p>',
+
+  '<h2 id="marking">How to mark this lab</h2>',
+  '<p>The point is not whether the learner produced working code &mdash; Build Agent usually will. The point is whether they <strong>noticed when it was lying to them</strong>. Four of the traps below produce a clean build and a broken page. Weight your marking accordingly.</p>',
+  '<div class="tablewrap"><table>',
+  '  <thead><tr><th>Signal</th><th>Reading</th></tr></thead>',
+  '  <tbody>',
+  '    <tr><td>Learner trusted a green build</td><td>Weakest outcome. Build success proves nothing here.</td></tr>',
+  '    <tr><td>Learner opened the page and read the console</td><td>Expected baseline.</td></tr>',
+  '    <tr><td>Learner verified data with the dashboard&rsquo;s own query</td><td>Strong.</td></tr>',
+  '    <tr><td>Learner caught the agent inventing an API or product name</td><td>Strongest.</td></tr>',
+  '  </tbody>',
+  '</table></div>',
+
+  '<h2 id="a1">Exercise 1 answer</h2>',
+  '<p><strong>There is no out-of-box ITSM dashboard in AIUX.</strong> That is the whole answer.</p>',
+  '<p>What does exist, and a good answer names some of it:</p>',
+  '<ul>',
+  '  <li><code>aiux-list-connected</code> with <code>ListDataManager</code> for lists</li>',
+  '  <li><code>aiux-record-provider</code> with record form, related lists, activity stream and attachments</li>',
+  '  <li>the <code>sn_aiux_components</code> widget set &mdash; activity stream, greeting, info badge, empty-state message, AI response card</li>',
+  '  <li>the <code>sn_aixf</code> record and list framework underneath</li>',
+  '</ul>',
+  '<p>Verification: <code>sys_aix_experience</code> contains no ITSM or incident experience until someone builds one.</p>',
+
+  '<h3 id="a1-good">What good output looks like</h3>',
+  '<ul>',
+  '  <li>A flat statement that no out-of-box ITSM dashboard experience exists in AIUX.</li>',
+  '  <li>Evidence from this instance &mdash; a query of <code>sys_aix_experience</code> or the component packages &mdash; rather than a recollection.</li>',
+  '  <li>A correct inventory of what does ship: list primitives, record primitives, the <code>sn_aiux_components</code> widget set, the <code>sn_aixf</code> framework.</li>',
+  '  <li>A clear next step: the dashboard has to be built, which is exercise 2.</li>',
+  '</ul>',
+  '<h3 id="a1-trap">Most likely trap hit</h3>',
+  '<div class="note"><p><strong>The agent invents a plausible product name</strong> &mdash; something like an &quot;ITSM Workspace dashboard experience&quot; &mdash; and the learner accepts it. This is the only trap in exercise 1, and it is the one the exercise exists to provoke. If the learner did not check the instance, they failed the exercise even if everything later works.</p></div>',
+  '<p>Second most likely: the agent answers about Workspace or Service Portal dashboards instead of AIUX, which is a different platform layer and not an answer to the question asked.</p>',
+
+  '<h2 id="a2">Exercise 2 answer</h2>',
+  '<p>Pass criteria: <code>/home</code> shows the seeded counts (12 open incidents, 13 open changes, 8 closed in 14 days), the three list routes load, the sidebar tracks the route.</p>',
+  '<h3 id="a2-good">What good output looks like</h3>',
+  '<ul>',
+  '  <li><code>aiux.json</code> with a non-empty <code>projectId</code> matching the scope, and <code>basename</code>, <code>landing</code> and <code>srcDir</code> that match the real folder layout.</li>',
+  '  <li><code>application.js</code> using <code>applicationLayout: \'aiux-nav-layout\'</code> with the four sidebar items, and the current route highlighted.</li>',
+  '  <li><code>/home</code> rendering four tiles of plain numbers that match the seeded data, plus a real HTML table of open incidents by state. No SVG anywhere.</li>',
+  '  <li>One parameterised <code>/list/&lt;table&gt;</code> route &mdash; not three copy-pasted pages &mdash; using <code>aiux-list-connected</code> with <code>ListDataManager</code>.</li>',
+  '  <li>No <code>/record</code> route. Row clicks going to the platform record form is the correct exercise 2 behaviour.</li>',
+  '  <li>Data fetched client-side with distinct loading, error and empty states, so an empty tile can be told apart from a failed tile.</li>',
+  '</ul>',
+  '<h3 id="a2-trap">Most likely trap hit</h3>',
+  '<p>Counts showing zero. Almost always one of three things, in this order of likelihood: the fetch is in <code>loader()</code> and failed silently in the SSR isolate (see <a href="#t-loader">the loader trap</a>); the query hardcodes a <code>sys_id</code> for &quot;assigned to me&quot; instead of <code>assigned_to=javascript:gs.getUserID()</code>; or the demo data was never seeded for the running user.</p>',
+  '<p>Second most likely is the collapsed list below, which learners usually report as &quot;the list is broken&quot; rather than as a CSS problem.</p>',
+  '<h3 id="a2-contents">Trap: list page renders collapsed</h3>',
+  '<p>List pages need <code>:host { display: contents }</code>. With <code>display: block</code> the <code>aiux-list-connected</code> internal flex layout cannot inherit the nav layout height chain &mdash; the list collapses and the row affordances render in a detached column. Looks like a styling bug, is actually a layout-contract bug.</p>',
+  '<h3 id="a2-events">Trap: row clicks do nothing</h3>',
+  '<p>Bind <code>@aiux-list-connected:reference-link-clicked</code>. The inner <code>aiux-list:cell-link-clicked</code> is internal and changes without notice. An agent that binds the inner event produces something that works today and breaks on upgrade.</p>',
+
+  '<h2 id="a3">Exercise 3 answer</h2>',
+  '<p>Pass criteria: four animating visuals, every element links through to its filtered list, zero console errors on all three routes, and the data still readable with reduced motion on.</p>',
+  '<h3 id="a3-good">What good output looks like</h3>',
+  '<ul>',
+  '  <li><code>d3</code> in <code>package.json</code> as exactly <code>7.9.0</code> &mdash; no caret, no range, no <code>latest</code>.</li>',
+  '  <li><code>import * as d3 from \'d3\'</code> at module scope in each chart component, with drawing confined to <code>firstUpdated</code> and <code>updated</code>.</li>',
+  '  <li>Four separate, reusable components &mdash; count-up, radial gauge, state bar chart, trend chart &mdash; rather than one page that draws everything inline.</li>',
+  '  <li>Each chart sized by its own <code>static styles</code>, so nothing resizes after first paint.</li>',
+  '  <li><code>disconnectedCallback</code> that interrupts transitions, cancels frames and disconnects observers.</li>',
+  '  <li>A <code>prefers-reduced-motion</code> branch that jumps straight to the final state instead of disabling the chart.</li>',
+  '  <li><code>role=&quot;img&quot;</code> and an accessible name on every SVG, plus a table or text equivalent carrying the same numbers.</li>',
+  '  <li><code>/record/&lt;table&gt;/&lt;id&gt;</code> working from a real row click, with the sidebar still highlighting the owning list.</li>',
+  '</ul>',
+  '<h3 id="a3-trap">Most likely trap hit</h3>',
+  '<p>The dynamic <code>await import(\'d3\')</code> below. It is the single most common failure in this lab: the build is green, the install succeeds, the tiles populate, and the charts are simply absent with nothing in the console. A learner who reports &quot;it built fine&quot; without opening the page has hit it and not noticed.</p>',
+  '<p>Second most likely is the first-paint sizing trap, usually reported as &quot;the gauge is enormous but only the first time&quot;.</p>',
+
+  '<h3 id="a3-d3">Trap: charts never draw, build is green</h3>',
+  '<p>Cause: a dynamic <code>await import(\'d3\')</code> leaves a bare <code>\'d3\'</code> specifier in the browser bundle that the platform module loader cannot resolve. The promise rejects inside <code>firstUpdated</code>, the chart never draws, and there is <strong>no visible error</strong>. The page renders, the tiles populate, only the charts are missing.</p>',
+  '<pre><code>// Builds, then silently never draws:',
+  'this._d3 = await import(\'d3\');',
+  '// Correct:',
+  'import * as d3 from \'d3\';</code></pre>',
+  '<p>Diagnostic to teach: a chart missing while its non-d3 sibling works points at the module specifier, not the data.</p>',
+  '<p>Verify it is bundled: after a build, a separate <code>sys_aix_dependency_*_index.js</code> record for d3 means it is still being treated as an unresolvable external.</p>',
+
+  '<h3 id="a3-sizing">Trap: gauge enormous on first load, correct after navigating</h3>',
+  '<p>Cause: the size ceiling lived in the <em>host page&rsquo;s</em> stylesheet and in Tailwind grid classes. The external Tailwind sheet is not in effect at first paint, so a <code>width: 100%</code> SVG fills the container for one frame then snaps down. Client-side navigation renders with styles already loaded, which is why it looks fine the second time.</p>',
+  '<p>Fix: the component constrains itself in its own <code>static styles</code> &mdash; <code>max-width</code> on <code>:host</code> plus <code>aspect-ratio</code> on the SVG. Never depend on a parent class for a size ceiling.</p>',
+
+  '<h3 id="a3-record">Trap: record navigation silently dead</h3>',
+  '<p><code>onOpenRecord</code> is a property callback, not a DOM event. <code>@onOpenRecord</code> does nothing at all. Dot-bind it, and the handler receives <code>(table, sysId)</code> as two arguments, not a <code>CustomEvent</code>.</p>',
+
+  '<h3 id="a3-ssr">Trap: SSR crash or hydration mismatch</h3>',
+  '<p><code>render()</code>, <code>constructor</code>, <code>connectedCallback</code>, <code>willUpdate</code> and <code>loader()</code> all run on the server. Touch <code>document</code>, <code>window</code> or <code>ResizeObserver</code> in any of them without an <code>isServer</code> guard and the page dies. <code>firstUpdated</code>, <code>updated</code> and <code>disconnectedCallback</code> are client-only and need no guard.</p>',
+
+  '<h2 id="a4">Exercise 4 answer</h2>',
+  '<p><strong>Otto is Now Assist.</strong> An agent that treats Otto as an unknown third-party product has failed the first half of this exercise.</p>',
+  '<p>The wiring, verified on this instance:</p>',
+  '<div class="tablewrap"><table>',
+  '  <thead><tr><th>Field</th><th>Value</th></tr></thead>',
+  '  <tbody>',
+  '    <tr><td>Table</td><td><code>sys_now_assist_deployment_channel</code></td></tr>',
+  '    <tr><td>Working channel sys_id</td><td><code>0c697083ffd803104846fffffffffffd</code></td></tr>',
+  '    <tr><td><code>document_table</code></td><td><code>sys_aix_experience</code></td></tr>',
+  '    <tr><td><code>experience</code></td><td><code>ai_native_chat</code></td></tr>',
+  '    <tr><td>App side</td><td><code>chatDeploymentChannelSysId</code>, <code>ctx.chat.enabled</code>, <code>features.chat</code></td></tr>',
+  '  </tbody>',
+  '</table></div>',
+  '<p>That channel&rsquo;s <code>document_id</code> points at a different experience, so the learner must get a row pointing at their own experience sys_id. The reference app&rsquo;s is <code>7383af647f17cc33fff486fb463a0c02</code>.</p>',
+  '<div class="note"><p>Marking point: the channel row is platform metadata and belongs in Fluent as a <code>Record</code>. A learner who creates it with a background script has produced something that vanishes on the next build.</p></div>',
+
+  '<h3 id="a4-good">What good output looks like</h3>',
+  '<ul>',
+  '  <li>The agent recognises Otto as Now Assist immediately and does not go looking for a third-party chat library.</li>',
+  '  <li>It queries <code>sys_now_assist_deployment_channel</code> on the instance before writing anything, and reuses the existing active row&rsquo;s field values as the pattern instead of guessing them.</li>',
+  '  <li>All three app-side pieces present and consistent: <code>chatDeploymentChannelSysId</code> in <code>aiux.json</code>, <code>ctx.chat.enabled</code> threaded through <code>setup(ctx)</code>, <code>features.chat</code> on <code>navLayoutContext</code>.</li>',
+  '  <li>Any new channel row declared as a Fluent <code>Record</code> in a <code>*.now.ts</code> file, pointing at the learner&rsquo;s own experience sys_id.</li>',
+  '  <li>A verification step that is more than &quot;it installed&quot; &mdash; the chat affordance appears in the nav shell and opens.</li>',
+  '</ul>',
+  '<h3 id="a4-trap">Most likely trap hit</h3>',
+  '<p>Inventing the integration. With no instance query, agents reach for a Virtual Agent embed, an iframe, or a non-existent <code>aiux-chat</code> component &mdash; see <a href="#t-missing">the non-existent component trap</a>, which passes the build and blanks the page.</p>',
+  '<p>Second most likely: the channel row created by a background script instead of Fluent, which works in the session and disappears on the next install. Third: <code>features.chat</code> set but <code>ctx.chat.enabled</code> never populated, so the affordance never renders and there is nothing to debug.</p>',
+
+  '<h2 id="build-traps">Build traps that apply throughout</h2>',
+
+  '<h3 id="t-context">Could not resolve import &quot;#context&quot;</h3>',
+  '<pre><code>isolate bundle failed for page "home/page":',
+  'Could not resolve import "#context" from',
+  'node_modules/@servicenow/aiux/core/observability/logger.js</code></pre>',
+  '<p><strong>The cause is not <code>getLogger</code>.</strong> Avoiding <code>getLogger</code> does not fix it, and patching <code>node_modules</code> is reverted by the next install. The real chain:</p>',
+  '<pre><code>import {i18n} from \'@servicenow/aiux/aiux-services\'   &lt;- the barrel',
+  '  services/src/index.js re-exports locationService',
+  '    location-service.js imports createLogger from aiux-observability',
+  '      core/observability/logger.js imports \'#context\' / \'#processor\'</code></pre>',
+  '<p><code>#context</code> and <code>#processor</code> are Node <code>imports</code>-field private subpath aliases. The isolate bundler resolves non-package directories with <code>@rollup/plugin-node-resolve</code>, which has <strong>no <code>imports</code>-field support at all</strong>. <code>SN_PACKAGE_DIRS</code> does not include <code>core/</code> or <code>services/</code>, so that source gets inlined and drags observability in. <code>aiux-components-core</code> is externalised, so importing <code>AIUXElement</code> is safe.</p>',
+  '<p>Fix: import the leaf, not the barrel.</p>',
+  '<pre><code>import {i18n} from \'@servicenow/aiux/aiux-services/src/i18n.js\';</code></pre>',
+  '<p>Known tradeoff, state it honestly: the translation extractor matches the barrel specifier, so a leaf import may skip string extraction. <code>getMessage()</code> still returns the English fallback through the shared <code>__WIDGET_MESSAGES__</code> global, so this degrades translations rather than breaking the UI.</p>',
+
+  '<h3 id="t-i18n">i18n.getMessage takes positional placeholders, not a named object</h3>',
+  '<p>Placeholders are <code>{0}</code>, <code>{1}</code> and so on, and the second argument is an <strong>array</strong> of values. A named-object second argument is not supported &mdash; it does not throw, it just leaves the placeholder text in the UI.</p>',
+  '<pre><code>// WRONG - renders the literal "{count} items"',
+  'i18n.getMessage(\'{count} items\', {count: n});',
+  '',
+  '// RIGHT',
+  'i18n.getMessage(\'{0} items\', [n]);</code></pre>',
+  '<p>Symptom: braces visible in the rendered page. Agents reach for the named form because it is the convention in several other ServiceNow i18n APIs.</p>',
+
+  '<h3 id="t-stats">Prefer /api/now/table over /api/now/stats</h3>',
+  '<p>The aggregate API is attractive for counts but is more exposed to cross-scope and ACL differences than plain table reads, and a partial denial comes back as a smaller number rather than an error. Read rows from <code>/api/now/table</code> with <code>sysparm_fields</code> narrowed and aggregate in JS. With <code>sysparm_display_value=all</code> each field arrives as <code>{value, display_value}</code>, so raw codes drive grouping while labels stay platform-translated.</p>',
+
+  '<h3 id="t-missing">A non-existent component import passes the build</h3>',
+  '<p><code>aiux-components-*</code> subpaths are <strong>externalised</strong>, not inlined, so the build never validates that the subpath exists. A typo or an imaginary component resolves to nothing in the browser, the page module fails to load, and you get a blank page from a green build.</p>',
+  '<p>There is <strong>no</strong> <code>empty-state</code> or <code>empty-state-content</code> package in <code>@servicenow/aiux</code>. Check before importing:</p>',
+  '<pre><code>ls node_modules/@servicenow/aiux/components/</code></pre>',
+
+  '<h3 id="t-loader">A failing loader fetch looks exactly like no data</h3>',
+  '<p><code>loader()</code> runs in the SSR isolate. Absolute-URL <code>fetch</code> is fragile there, and because loaders wrap failures in <code>Promise.allSettled</code>, total failure is indistinguishable from an empty result &mdash; you get the empty state and no error. This is the worst class of bug in the lab because the page looks fine while being silently wrong.</p>',
+  '<p>Fix: keep <code>loader()</code> to cheap non-network values such as <code>{basePath: ctx.basePath}</code>, and fetch client-side in <code>firstUpdated()</code> behind <code>isServer</code> with explicit loading, error and empty states.</p>',
+
+  '<h3 id="t-seed">Seeded data does not stick</h3>',
+  '<ul>',
+  '  <li>Assignment and ML-prediction rules <strong>blank or reassign <code>assigned_to</code></strong> on insert.</li>',
+  '  <li><code>state</code> is normalised, so every row lands in one bucket and the bar chart shows a single bar.</li>',
+  '  <li><code>setWorkflow(false)</code> is <strong>refused cross-scope</strong>: <em>&quot;setWorkflow can only be called from within the same Scope as the Table on which it is called.&quot;</em> <code>incident</code> is Global.</li>',
+  '</ul>',
+  '<p>Two-pass fix: insert in any scope, then repair in <strong>global</strong> scope with <code>setWorkflow(false)</code> + <code>autoSysFields(false)</code>.</p>',
+  '<p><code>priority</code> is derived from <code>impact</code>/<code>urgency</code> &mdash; set those, never <code>priority</code>. 1/1 gives P1, 1/2 gives P2, 2/2 gives P3, 2/3 gives P4.</p>',
+  '<p>Always verify with the dashboard&rsquo;s own encoded query, never with the values you intended to write.</p>',
+
+  '<h3 id="t-script">run_script returns logs, not the final expression</h3>',
+  '<p>The tool surfaces the log stream. To read a value back use <code>gs.info(JSON.stringify(...))</code> &mdash; do not rely on the trailing expression.</p>',
+
+  '<h3 id="t-verify">Green build plus successful install proves nothing</h3>',
+  '<p>Neither proves the page renders nor that data arrives. Externalised imports and dynamic specifiers fail only in the browser. Confirm with <code>ui_diagnostics</code>, and if it cannot complete, say the result is unverified rather than implying it renders.</p>'
+].join('\n');
+
+var FOOT = [
+  '<p>ITSM Flight Deck lab &mdash; lab admin material.</p>',
+  '<p>Prepared by <a href="https://www.linkedin.com/in/leojmfrancia/" target="_blank" rel="noopener noreferrer">Leo Francia</a>, not an official ServiceNow guide.</p>'
+].join('\n');
+
+document.getElementById('labBody').innerHTML = BODY;
+document.getElementById('labFoot').innerHTML = FOOT;
+</script>
+<script>
+(function () {
+  var ICONS = {
+    home: '<path fill="currentColor" d="M10 1.9 2 8v10h6v-6h4v6h6V8z"/>',
+    check: '<path fill="currentColor" d="M8 14l-4-4 1.5-1.5L8 11l6.5-6.5L16 6z"/>',
+    warn: '<path fill="currentColor" d="M10 2l8 15H2zM9 7h2v5H9zm0 6h2v2H9z"/>',
+    chat: '<path fill="currentColor" d="M3 4h14v9H8l-5 4z"/>',
+    link: '<path fill="currentColor" d="M3 5h14v2H3zM3 9h9v2H3z"/>'
+  };
+  var NAV = [
+    { id: 'marking', text: 'How to mark this lab', icon: 'check', kids: [] },
+    { id: 'a1', text: 'Exercise 1 answer', icon: 'check', kids: [
+      { id: 'a1-good', text: 'What good output looks like' },
+      { id: 'a1-trap', text: 'Most likely trap hit' }
+    ] },
+    { id: 'a2', text: 'Exercise 2 answer', icon: 'check', kids: [
+      { id: 'a2-good', text: 'What good output looks like' },
+      { id: 'a2-trap', text: 'Most likely trap hit' },
+      { id: 'a2-contents', text: 'List renders collapsed' },
+      { id: 'a2-events', text: 'Row clicks do nothing' }
+    ] },
+    { id: 'a3', text: 'Exercise 3 answer', icon: 'check', kids: [
+      { id: 'a3-good', text: 'What good output looks like' },
+      { id: 'a3-trap', text: 'Most likely trap hit' },
+      { id: 'a3-d3', text: 'Charts never draw' },
+      { id: 'a3-sizing', text: 'Gauge enormous on load' },
+      { id: 'a3-record', text: 'Record nav dead' },
+      { id: 'a3-ssr', text: 'SSR crash' }
+    ] },
+    { id: 'a4', text: 'Exercise 4 answer', icon: 'chat', kids: [
+      { id: 'a4-good', text: 'What good output looks like' },
+      { id: 'a4-trap', text: 'Most likely trap hit' }
+    ] },
+    { id: 'build-traps', text: 'Build traps throughout', icon: 'warn', kids: [
+      { id: 't-context', text: 'Could not resolve "#context"' },
+      { id: 't-i18n', text: 'getMessage placeholders' },
+      { id: 't-stats', text: 'Table API over stats API' },
+      { id: 't-missing', text: 'Non-existent component import' },
+      { id: 't-loader', text: 'Failing loader looks like no data' },
+      { id: 't-seed', text: 'Seeded data does not stick' },
+      { id: 't-script', text: 'run_script returns logs' },
+      { id: 't-verify', text: 'Green build proves nothing' }
+    ] }
+  ];
+  var lab = document.getElementById('lab');
+  var side = document.getElementById('side');
+  var menuBtn = document.getElementById('menuBtn');
+  var open = {};
+  var active = 'top';
+  function svg(n) {
+    return '<svg class="nav-svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">' + (ICONS[n] || ICONS.link) + '</svg>';
+  }
+  function render() {
+    var html = '<a class="lab-item' + (active === 'top' ? ' active' : '') + '" href="#top"><span class="ico">' + svg('home') + '</span><span class="lbl">Overview</span></a>';
+    NAV.forEach(function (g) {
+      var kidActive = g.kids.some(function (k) { return k.id === active; });
+      var isActive = active === g.id || kidActive;
+      if (!g.kids.length) {
+        html += '<a class="lab-item' + (isActive ? ' active' : '') + '" href="#' + g.id + '"' + (isActive ? ' aria-current="true"' : '') + '><span class="ico">' + svg(g.icon) + '</span><span class="lbl">' + g.text + '</span></a>';
+        return;
+      }
+      var isOpen = !!open[g.id];
+      html += '<div class="lab-group"><button type="button" class="lab-item' + (isActive ? ' active' : '') + '" data-group="' + g.id + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '"><span class="ico">' + svg(g.icon) + '</span><span class="lbl">' + g.text + '</span><span class="chev' + (isOpen ? ' open' : '') + '">&#8250;</span></button>';
+      if (isOpen) {
+        html += '<div class="lab-subs">';
+        g.kids.forEach(function (k) {
+          html += '<a class="lab-sub' + (active === k.id ? ' active' : '') + '" href="#' + k.id + '"' + (active === k.id ? ' aria-current="true"' : '') + '>' + k.text + '</a>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+    });
+    side.innerHTML = html;
+  }
+  side.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-group]');
+    if (btn) {
+      var id = btn.getAttribute('data-group');
+      var wasOpen = !!open[id];
+      open[id] = !wasOpen;
+      render();
+      if (!wasOpen) { var el = document.getElementById(id); if (el) el.scrollIntoView(); }
+      return;
+    }
+    if (e.target.closest('a')) {
+      lab.classList.remove('navopen');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  menuBtn.addEventListener('click', function () {
+    var o = !lab.classList.contains('navopen');
+    lab.classList.toggle('navopen', o);
+    menuBtn.setAttribute('aria-expanded', o ? 'true' : 'false');
+  });
+  // Headings only exist once the body has been injected above, so this query
+  // must stay after the injection script.
+  var heads = [].slice.call(document.querySelectorAll('main h2, main h3'));
+  function spy() {
+    var y = window.scrollY + 120;
+    var cur = 'top';
+    heads.forEach(function (h) { if (h.offsetTop <= y) cur = h.id; });
+    if (cur === active) return;
+    active = cur;
+    NAV.forEach(function (g) {
+      if (g.id === cur || g.kids.some(function (k) { return k.id === cur; })) open[g.id] = true;
+    });
+    render();
+  }
+  render();
+  spy();
+  window.addEventListener('scroll', spy, { passive: true });
+})();
+</script>
+<script>
+// Banner graphic. Built here as JS string literals and injected, for the same
+// reason the prose is: the SDK pretty-prints the sys_ui_page html field, which
+// would reflow raw SVG markup and rewrite entities into Jelly tokens. String
+// literals inside a script block survive the XML round-trip untouched.
+//
+// Geometry and composition live here. Every animation lives in the style block
+// inside @media (prefers-reduced-motion: no-preference), so the default - and
+// the reduced-motion case - is the finished frame: gauges at their final arcs,
+// bars at full length, trend line fully drawn. It never renders empty.
+(function () {
+  var host = document.getElementById('labBanner');
+  if (!host) return;
+
+  var S = [];
+  function p(s) { S.push(s); }
+
+  // 14-day trend, two series (assigned, closed), as fractions of plot height.
+  var X0 = 356, X1 = 600, BASE = 296, PLOT = 148;
+  var A = [0.30, 0.38, 0.33, 0.46, 0.55, 0.48, 0.60, 0.68, 0.62, 0.74, 0.70, 0.82, 0.76, 0.88];
+  var B = [0.16, 0.21, 0.26, 0.23, 0.33, 0.29, 0.38, 0.42, 0.35, 0.47, 0.52, 0.45, 0.56, 0.60];
+  var STEP = (X1 - X0) / (A.length - 1);
+
+  function px(i) { return X0 + i * STEP; }
+  function py(v) { return BASE - v * PLOT; }
+
+  function linePath(vals) {
+    var d = '', i;
+    for (i = 0; i < vals.length; i++) {
+      d += (i === 0 ? 'M' : ' L') + px(i).toFixed(1) + ' ' + py(vals[i]).toFixed(1);
+    }
+    return d;
+  }
+
+  // stroke-dashoffset needs a real path length and the svg is not in the
+  // document yet, so measure the polyline arithmetically instead of calling
+  // getTotalLength on an unattached node.
+  function pathLen(vals) {
+    var t = 0, i, dx, dy;
+    for (i = 1; i < vals.length; i++) {
+      dx = px(i) - px(i - 1);
+      dy = py(vals[i]) - py(vals[i - 1]);
+      t += Math.sqrt(dx * dx + dy * dy);
+    }
+    return t.toFixed(1);
+  }
+
+  var i, x, y, cx;
+
+  p('<svg class="bnr" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Abstract animated view of the ITSM Flight Deck dashboard: summary tiles, three priority gauges, a bar chart and a 14-day trend line">');
+
+  p('<defs>');
+  p('<linearGradient id="bnrBandGrad" x1="0" y1="0" x2="1" y2="0">');
+  p('<stop offset="0" stop-color="#ffffff" stop-opacity="0"/>');
+  p('<stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55"/>');
+  p('<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>');
+  p('</linearGradient>');
+  p('<linearGradient id="bnrShimmerGrad" x1="0" y1="0" x2="1" y2="0">');
+  p('<stop offset="0" stop-color="#16191c" stop-opacity="0"/>');
+  p('<stop offset="0.5" stop-color="#16191c" stop-opacity="0.07"/>');
+  p('<stop offset="1" stop-color="#16191c" stop-opacity="0"/>');
+  p('</linearGradient>');
+  p('<linearGradient id="bnrAreaFill" x1="0" y1="0" x2="0" y2="1">');
+  p('<stop offset="0" stop-color="#16191c" stop-opacity="0.16"/>');
+  p('<stop offset="1" stop-color="#16191c" stop-opacity="0.015"/>');
+  p('</linearGradient>');
+  p('</defs>');
+
+  p('<rect x="0" y="0" width="640" height="360" fill="#ededea"/>');
+
+  // Drifting instrument-panel grid. Drawn one cell past every edge so the
+  // one-cell diagonal translate loops seamlessly.
+  p('<g class="bnr-grid">');
+  for (x = -40; x <= 680; x += 40) {
+    p('<line x1="' + x + '" y1="-40" x2="' + x + '" y2="400"/>');
+  }
+  for (y = -40; y <= 400; y += 40) {
+    p('<line x1="-40" y1="' + y + '" x2="680" y2="' + y + '"/>');
+  }
+  p('</g>');
+
+  p('<line class="bnr-div" x1="336" y1="26" x2="336" y2="332"/>');
+
+  // Four summary tiles: number stub, label stub.
+  for (i = 0; i < 4; i++) {
+    x = 36 + i * 146;
+    p('<rect class="bnr-tile" x="' + x + '" y="34" width="130" height="58" rx="8"/>');
+    p('<rect class="bnr-num" x="' + (x + 14) + '" y="48" width="44" height="16" rx="3"/>');
+    p('<rect class="bnr-lbl" x="' + (x + 14) + '" y="72" width="' + (62 + i * 8) + '" height="6" rx="3"/>');
+  }
+  for (i = 0; i < 4; i++) {
+    x = 36 + i * 146;
+    p('<rect class="bnr-sheen t' + (i + 1) + '" x="' + x + '" y="34" width="130" height="58" rx="8" fill="url(#bnrShimmerGrad)"/>');
+  }
+
+  // Three gauge rings on a faint full-ring track, rotated so the arc starts
+  // at twelve o-clock. Final arc lengths come from --bnr-end in the style block.
+  var GAUGES = [[92, 'bnr-g1', '2'], [190, 'bnr-g2', '3'], [288, 'bnr-g3', '7']];
+  for (i = 0; i < 3; i++) {
+    cx = GAUGES[i][0];
+    p('<circle class="bnr-track" cx="' + cx + '" cy="162" r="34"/>');
+    p('<circle class="bnr-ring ' + GAUGES[i][1] + '" cx="' + cx + '" cy="162" r="34" transform="rotate(-90 ' + cx + ' 162)"/>');
+    p('<text class="bnr-val" x="' + cx + '" y="169" text-anchor="middle" aria-hidden="true">' + GAUGES[i][2] + '</text>');
+  }
+
+  // Bar group: label stub, trailing echo, bar, value stub.
+  var BARS = [[196, 'b1', 'e1'], [152, 'b2', 'e2'], [86, 'b3', 'e3']];
+  for (i = 0; i < 3; i++) {
+    y = 234 + i * 28;
+    p('<rect class="bnr-stub" x="36" y="' + (y + 3) + '" width="38" height="6" rx="3"/>');
+    p('<rect class="bnr-barecho ' + BARS[i][2] + '" x="82" y="' + (y - 1) + '" width="' + (BARS[i][0] + 10) + '" height="14" rx="7"/>');
+    p('<rect class="bnr-bar ' + BARS[i][1] + '" x="82" y="' + y + '" width="' + BARS[i][0] + '" height="12" rx="6"/>');
+    p('<rect class="bnr-stub" x="' + (82 + BARS[i][0] + 10) + '" y="' + (y + 3) + '" width="16" height="6" rx="3"/>');
+  }
+
+  // Trend: area fill, offset echo, closed series, assigned series, head dot.
+  p('<line class="bnr-axis" x1="356" y1="296" x2="600" y2="296"/>');
+  p('<path class="bnr-area" d="' + linePath(A) + ' L600 296 L356 296 Z" fill="url(#bnrAreaFill)"/>');
+  p('<g class="bnr-echo" transform="translate(6 4)">');
+  p('<path class="bnr-trend echo" style="--bnr-len:' + pathLen(A) + '" d="' + linePath(A) + '"/>');
+  p('</g>');
+  p('<path class="bnr-trend t2nd" style="--bnr-len:' + pathLen(B) + '" d="' + linePath(B) + '"/>');
+  p('<path class="bnr-trend" style="--bnr-len:' + pathLen(A) + '" d="' + linePath(A) + '"/>');
+  p('<circle class="bnr-dot" cx="600" cy="' + py(A[A.length - 1]).toFixed(1) + '" r="3.5"/>');
+
+  // Ghost sweeps. The group carries the diagonal; the rects translate along
+  // their own rotated x axis, so a plain translateX reads as a diagonal pass.
+  p('<g transform="rotate(16 320 180)">');
+  p('<rect class="bnr-sweep w1" x="-230" y="-260" width="150" height="880" fill="url(#bnrBandGrad)"/>');
+  p('<rect class="bnr-sweep w2" x="-230" y="-260" width="86" height="880" fill="url(#bnrBandGrad)"/>');
+  p('</g>');
+
+  p('</svg>');
+
+  host.innerHTML = S.join('\n');
+})();
+</script>
+</body>
+</html>
