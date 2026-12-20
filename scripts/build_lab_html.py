@@ -613,7 +613,6 @@ var BODIES = {bodies_js};
 var NAVS = {navs_js};
 
 var FOOT = [
-  '<p>ITSM Flight Deck lab. Not an official ServiceNow guide.</p>',
   '<p>Prepared by <a href="https://www.linkedin.com/in/leojmfrancia/" target="_blank" rel="noopener noreferrer">Leo Francia</a>, not an official ServiceNow guide.</p>'
 ].join('\\n');
 
